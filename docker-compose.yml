@@ -107,7 +107,8 @@ services:
       - KC_DB_URL=jdbc:postgresql://db-keycloak:5433/db_keycloak
       - KC_DB_USERNAME=carmecha
       - KC_DB_PASSWORD=Test123
-      - KC_HOSTNAME_STRICT=false
+      - KC_HOSTNAME=http://keycloak:8181 # para deploy en EC2
+      #- KC_HOSTNAME_DEBUG=true      # temporal, para verificar
       - KC_HTTP_ENABLED=true
       - KC_HTTP_PORT=8181
       - KEYCLOAK_ADMIN=admin
@@ -115,6 +116,8 @@ services:
       # --- ESTA VARIABLE ACTIVA EL /health ---
       - KC_HEALTH_ENABLED=true
       - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET}
+      - ADMIN_USER_PASSWORD=${ADMIN_USER_PASSWORD}
+      - BASIC_USER_PASSWORD=${BASIC_USER_PASSWORD}
     depends_on:
       db-keycloak:
         condition: service_healthy
@@ -126,7 +129,7 @@ services:
       retries: 5
       start_period: 30s
     volumes:
-      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./keycloak/microserviceha-realm-realm.json:/opt/keycloak/data/import/microserviceha-realm-realm.json:ro
     networks:
       - microserviceha-network
 
@@ -151,12 +154,12 @@ services:
     networks:
       - microserviceha-network
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8083/actuator/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+#    healthcheck:
+#      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8083/actuator/health"]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 3
+#      start_period: 60s
 
   ### Order Service
   order-service:
@@ -264,9 +267,10 @@ services:
       - microserviceha-network
 
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8761/actuator/health" ]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health" ]
       interval: 10s
       retries: 5
+      start_period: 60s
 
 # SECCIÓN DE NETWORKS - IMPORTANTE
 networks:
