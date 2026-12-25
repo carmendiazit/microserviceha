@@ -1,6 +1,10 @@
 package com.carmechas.order_service.services;
 
+
 import com.carmechas.order_service.events.OrderEvent;
+
+import com.carmechas.order_service.exceptions.OutOfStockException;
+
 import com.carmechas.order_service.model.dtos.*;
 import com.carmechas.order_service.model.entities.Order;
 import com.carmechas.order_service.model.entities.OrderItem;
@@ -17,7 +21,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class OrderService {
+public class    OrderService {
     private final OrderRepository orderRepository;
     private final WebClient.Builder webClient;
     private final KafkaTemplate<String, String> kafkaTemplate;
@@ -46,8 +50,8 @@ public class OrderService {
 
             return mapToOrderResponse(savedOrder);
         }else {
-            //TODO might use another queue for handling lack of products.
-            throw new IllegalArgumentException("Some of products are not in stock");
+            throw new OutOfStockException("Some of products are not in stock");
+
         }
     }
 
