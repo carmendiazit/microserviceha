@@ -18,13 +18,11 @@ public class ProductController {
 
     private final ProductService productService;
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
     public void addProduct(@RequestBody ProductRequest productRequest){
         this.productService.addProduct(productRequest);
     }
     @GetMapping
-    @ResponseStatus(HttpStatus.ACCEPTED)
     @PreAuthorize("hasRole('USER')")
     public List<ProductResponse> getAllProduct(){
        return this.productService.getAllProducts();
