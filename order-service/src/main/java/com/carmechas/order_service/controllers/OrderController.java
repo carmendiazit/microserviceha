@@ -1,6 +1,7 @@
 package com.carmechas.order_service.controllers;
 
 
+import com.carmechas.order_service.exceptions.OutOfStockException;
 import com.carmechas.order_service.model.dtos.OrderRequest;
 import com.carmechas.order_service.model.dtos.OrderResponse;
 import com.carmechas.order_service.services.OrderService;
@@ -20,15 +21,18 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @CircuitBreaker(name = "order-service", fallbackMethod = "placeOrderFallback")
     public ResponseEntity<OrderResponse> placeOrder(@RequestBody OrderRequest orderRequest){
         var orders = orderService.placeOrder(orderRequest);
         return ResponseEntity.ok(orders);
     }
 
+    // Error de negocio: lo dejamos pasar para que lo maneje el advice
+    private ResponseEntity<OrderResponse> placeOrderFallback(OrderRequest orderRequest, OutOfStockException ex) {
+        throw ex;
+    }
+
     @GetMapping
-    @ResponseStatus(HttpStatus.CREATED)
     public List<OrderResponse> getOrders(){
         return  orderService.getAllOrders();
     }
@@ -36,4 +40,5 @@ public class OrderController {
     private ResponseEntity<OrderResponse> placeOrderFallback(OrderRequest orderRequest, Throwable throwable) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
+
 }

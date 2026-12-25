@@ -1,5 +1,6 @@
 package com.carmechas.order_service.services;
 
+import com.carmechas.order_service.exceptions.OutOfStockException;
 import com.carmechas.order_service.model.dtos.*;
 import com.carmechas.order_service.model.entities.Order;
 import com.carmechas.order_service.model.entities.OrderItem;
@@ -13,7 +14,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class OrderService {
+public class    OrderService {
     private final OrderRepository orderRepository;
     private final WebClient.Builder webClient;
 
@@ -37,7 +38,8 @@ public class OrderService {
             var savedOrder = this.orderRepository.save(order);
             return mapToOrderResponse(savedOrder);
         }else {
-            throw new IllegalArgumentException("Some of products are not in stock");
+
+            throw new OutOfStockException("Some of products are not in stock");
         }
     }
 
