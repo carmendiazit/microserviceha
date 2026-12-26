@@ -21,6 +21,7 @@ public class SecurityConfig {
                         // 2. Permitir los Actuators de TODOS los microservicios
                         // Esto permite que /order-service/actuator/** sea libre en el Gateway
                         .pathMatchers("/*/actuator/**").permitAll()
+                        .pathMatchers("/actuator/health/**").permitAll()
                         // 3. Todo lo demás requiere autenticación
                         .anyExchange().authenticated()
                 )
@@ -29,4 +30,3 @@ public class SecurityConfig {
                 .build();
     }
 }
-

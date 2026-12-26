@@ -24,6 +24,7 @@ target/
 /nbbuild/
 /dist/
 /nbdist/
+/nbdist/
 /.nb-gradle/
 build/
 !**/src/main/**/build/
@@ -36,6 +37,11 @@ build/
 .env
 *.env
 
+
 ### Qodana ###
 .qodana/
 qodana.yaml
+
+keycloak-export/
+notas.txt
+
